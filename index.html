@@ -796,9 +796,10 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const app=document.getElementById('app');
 let tick=null;
 
+function cn(n){return String(n).replace(/(\d+-\d+)/g,'<bdi dir="ltr">$1</bdi>')}
 function nav(cur){
   const items=[['','الرئيسية'],...C.map(c=>[c.id,c.name]),['game','اللعبة']];
-  document.getElementById('nav').innerHTML=items.map(([h,n])=>`<a href="#${h}" class="${cur===h?'on':''}">${n}</a>`).join('');
+  document.getElementById('nav').innerHTML=items.map(([h,n])=>`<a href="#${h}" class="${cur===h?'on':''}">${cn(n)}</a>`).join('');
 }
 function profile(){
   const i=lvl(),L=LV[i],N=LV[i+1],pct=N?Math.round(100*(S.correct-L[1])/(N[1]-L[1])):100,got=ACH.filter(a=>a[1]()).length;
@@ -828,9 +829,9 @@ function home(){
   (s?`<section class="dash"><p class="note" style="font-size:16px">درس واحد اليوم يكفي، 5 دقائق فقط. اقتراحنا:</p><h3 style="font-size:24px;margin:6px 0 12px">${s.c.name}: ${fx(s.c.topics[s.k].t)}</h3><button class="btn gold" data-go="${s.c.id}" data-k="${s.k}">ابدئي الآن</button></section>`:'')+
   (S.wrong.length?`<section class="dash" style="border-color:#E35D9A"><h3 style="font-size:24px">بنك أخطائي (${S.wrong.length})</h3><p class="note" style="font-size:16px;margin:4px 0 12px">الأسئلة التي أخطأتِ فيها محفوظة هنا. أجيبي عنها صحيحًا لتختفي من البنك.</p><button class="btn" data-a="review">راجعي أخطاءك</button></section>`:'')+
   `<h2 style="font-size:32px">مواقع التحدي التفاعلية</h2><div class="grid">`+C.map(c=>{const d=c.topics.filter((_,k)=>S.done[c.id+'-'+k]).length;
-    return `<a class="card course" href="#${c.id}"><h3>${c.name}</h3><small>${c.topics.length} درسًا · ${c.topics.reduce((n,t)=>n+t.q.length,0)} سؤالًا</small><div class="bar"><i style="width:${Math.round(100*d/c.topics.length)}%"></i></div><small>أنجزتِ ${d} من ${c.topics.length}</small></a>`}).join('')+`</div>`+
+    return `<a class="card course" href="#${c.id}"><h3>${cn(c.name)}</h3><small>${c.topics.length} درسًا · ${c.topics.reduce((n,t)=>n+t.q.length,0)} سؤالًا</small><div class="bar"><i style="width:${Math.round(100*d/c.topics.length)}%"></i></div><small>أنجزتِ ${d} من ${c.topics.length}</small></a>`}).join('')+`</div>`+
   `<section class="card" style="border-top:8px solid var(--gold)"><h2 style="font-size:30px">لعبة التحدي السريع</h2><p class="note" style="font-size:16px;margin-top:6px">10 أسئلة من كل المقررات، 20 ثانية لكل سؤال، والإجابات المتتالية تضاعف النقاط.${S.game?` أفضل نتيجة لكِ: ${S.game} نقطة.`:''}</p><div class="row"><a class="btn gold" href="#game">العبي الآن</a></div></section>`+
-  `<section class="card"><h2 style="font-size:30px">الكتيبات</h2><p class="note" style="font-size:16px;margin-top:6px">أسئلة كل مقرر مرتبة حسب الدروس مع مفتاح الإجابات والتفسيرات.</p><div class="row">${C.map(c=>`<a class="btn ghost" href="${c.booklet}" target="_blank" rel="noopener">كتيّب ${c.name}</a>`).join('')}</div></section>`+
+  `<section class="card"><h2 style="font-size:30px">الكتيبات</h2><p class="note" style="font-size:16px;margin-top:6px">أسئلة كل مقرر مرتبة حسب الدروس مع مفتاح الإجابات والتفسيرات.</p><div class="row">${C.map(c=>`<a class="btn ghost" href="${c.booklet}" target="_blank" rel="noopener">كتيّب ${cn(c.name)}</a>`).join('')}</div></section>`+
   reportBox()+survey()+certBox('جميع المقررات');
 }
 const CH={};
@@ -844,8 +845,8 @@ function chapQuiz(c){const ch=curCh(c),list=[];c.topics.forEach((t,k)=>{if((t.ch
   Q={review:true,chap:true,c,list:shuffle(list).slice(0,10),i:0,right:0,title:'تحدّي '+ch};nav(c.id);askQ()}
 function course(c){
   nav(c.id);
-  app.innerHTML=`<section class="card"><h2 style="font-size:36px">${c.name}</h2><p class="note" style="font-size:16px;margin-top:4px">اختاري الفصل ثم الدرس وأجيبي عن أسئلته. بعد كل إجابة يظهر لكِ الصحيح مع الشرح.</p>
-  <div class="row"><a class="btn ghost" href="${c.booklet}" target="_blank" rel="noopener">كتيّب ${c.name}</a></div></section>`+
+  app.innerHTML=`<section class="card"><h2 style="font-size:36px">${cn(c.name)}</h2><p class="note" style="font-size:16px;margin-top:4px">اختاري الفصل ثم الدرس وأجيبي عن أسئلته. بعد كل إجابة يظهر لكِ الصحيح مع الشرح.</p>
+  <div class="row"><a class="btn ghost" href="${c.booklet}" target="_blank" rel="noopener">كتيّب ${cn(c.name)}</a></div></section>`+
   settings()+
   chapters(c)+
   c.topics.map((t,k)=>[t,k]).filter(([t])=>(t.ch||'')===curCh(c)).map(([t,k])=>`<section class="card topic"><div><b>${fx(t.t)}</b><br><span>${t.q.length} أسئلة${S.done[c.id+'-'+k]?` · <span class="done">✓ مكتمل (${S.done[c.id+'-'+k]}/${t.q.length})</span>`:''}</span></div><button class="btn" data-go="${c.id}" data-k="${k}">${S.done[c.id+'-'+k]?'أعيدي التحدي':'ابدئي'}</button></section>`).join('')+
