@@ -762,7 +762,7 @@ const plain=s=>String(s).replace(/[{}]/g,'');
 const KEY='tahani-tahsili-v1';
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
 S.correct=S.correct||0;S.done=S.done||{};S.best=S.best||0;S.streak=S.streak||0;S.name=S.name||'';S.game=S.game||0;
-S.snd=S.snd!==false;S.voice=S.voice!==false;S.tmr=!!S.tmr;S.wrong=S.wrong||[];S.fill=S.fill||{};S.fixed=S.fixed||0;
+S.cls=S.cls||'';S.tests=S.tests||{};S.sid=S.sid||(Date.now().toString(36)+Math.random().toString(36).slice(2,7));S.snd=S.snd!==false;S.voice=S.voice!==false;S.tmr=!!S.tmr;S.wrong=S.wrong||[];S.fill=S.fill||{};S.fixed=S.fixed||0;
 const F=window.FILLS||{};
 let AC=null;
 function tone(seq){if(!S.snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;
@@ -796,7 +796,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const app=document.getElementById('app');
 let tick=null;
 
-function cn(n){return String(n).replace(/(\d+-\d+)/g,'<bdi dir="ltr">$1</bdi>')}
+function cn(n){return '<span>'+String(n).replace(/(\d+-\d+)/g,'<bdi dir="ltr">$1</bdi>')+'</span>'}
 function nav(cur){
   const items=[['','الرئيسية'],...C.map(c=>[c.id,c.name]),['game','اللعبة']];
   document.getElementById('nav').innerHTML=items.map(([h,n])=>`<a href="#${h}" class="${cur===h?'on':''}">${cn(n)}</a>`).join('');
@@ -822,6 +822,35 @@ function waBtn(t,l){return `<a class="btn" style="background:#1FA855;color:#fff"
 function report(){const C=window.COURSES;let lines=C.map(c=>{const d=c.topics.filter((t,k)=>S.done[c.id+'-'+k]!=null).length;return `• ${c.name}: ${d} من ${c.topics.length} درسًا`}).join('\n');
   return `تقرير إنجازي في «تحدّي التحصيلي» 🧪\nالاسم: ${nm()}\nالمستوى: ${LV[lvl()][0]}\nالإجابات الصحيحة: ${S.correct||0}\n${lines}\nأفضل نتيجة في اللعبة: ${S.game||0} نقطة\nإلى المعلمة: أ. تهاني الكريديس`}
 function reportBox(){return `<section class="card" style="border:2px solid #1FA855"><h2 style="font-size:28px">أرسلي إنجازك للمعلمة</h2><p class="note" style="font-size:16px;margin-top:6px">يُجهَّز تقرير بمستواك ودروسك المنجزة، ويفتح في واتساب لترسليه إلى معلمتك أ. تهاني الكريديس.</p><div class="row">${waBtn(report(),'أرسلي تقرير إنجازك')}</div></section>`}
+const SHEET="https://script.google.com/macros/s/AKfycbzV0-WnN5Xsh8B6cs1esH37IKfFL7yUn5omYzBfWhgODqfDhTUVQ5mNUnKBnQNsFWe6EQ/exec";/* رابط Google Apps Script لحفظ النتائج */
+function send(o){if(!SHEET||!S.name)return;try{fetch(SHEET,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({sid:S.sid,name:S.name,cls:S.cls},o))}).catch(()=>{})}catch(e){}}
+const CLS=['الأول الثانوي','الثاني الثانوي','الثالث الثانوي'];
+function idForm(next,msg){nav('');app.innerHTML=`<section class="card" style="max-width:560px;margin:0 auto;border-top:8px solid var(--gold)"><h2 style="font-size:30px">قبل أن تبدئي 👋</h2><p class="note" style="font-size:16px;margin:6px 0 14px">${msg||'اكتبي اسمكِ وصفّكِ وشعبتكِ، لتصل نتائجكِ إلى معلمتكِ.'}</p>
+ <label class="note" for="idn">الاسم الثلاثي</label><input class="in" id="idn" maxlength="40" value="${esc(S.name)}" autocomplete="name">
+ <div class="row"><div style="flex:1 1 200px"><label class="note" for="idc">الصف</label><select class="in" id="idc">${CLS.map(c=>`<option ${S.cls.startsWith(c)?'selected':''}>${c}</option>`).join('')}</select></div><div style="flex:1 1 120px"><label class="note" for="ids">الشعبة</label><input class="in" id="ids" maxlength="10" inputmode="numeric" placeholder="مثال: 3" value="${esc((S.cls.split(' / ')[1])||'')}"></div></div>
+ <div class="row"><button class="btn gold" id="idok">حفظ والمتابعة</button></div><p class="note" id="iderr" style="color:var(--no)"></p></section>`;
+ document.getElementById('idok').onclick=()=>{const n=document.getElementById('idn').value.trim().replace(/\s+/g,' '),c=document.getElementById('idc').value,sh=document.getElementById('ids').value.trim();
+  if(n.split(' ').length<2){document.getElementById('iderr').textContent='اكتبي اسمكِ الثلاثي (اسمكِ واسم والدكِ وعائلتكِ).';return}if(!sh){document.getElementById('iderr').textContent='اكتبي رقم الشعبة.';return}
+  S.name=n.slice(0,40);S.cls=c+' / '+sh.slice(0,10);save();next()};window.scrollTo(0,0)}
+const needId=next=>{if(S.name&&S.cls)next();else idForm(next)};
+function testList(c){const T=c.topics,n=T.length,out=[];if(n>=20){for(let j=0;j<20;j++){const k=Math.floor(j*n/20);out.push({q:T[k].q[0],i:0,cid:c.id,k})}}else{for(let r=0;out.length<20&&r<10;r++)for(let k=0;k<n&&out.length<20;k++)if(T[k].q[r])out.push({q:T[k].q[r],i:r,cid:c.id,k})}return out}
+function testBox(c){const p=S.tests[c.id+'-pre'],o=S.tests[c.id+'-post'];
+ return `<section class="card" style="border:2px solid var(--gold)"><h2 style="font-size:26px">📊 قياس الأثر: الاختبار القبلي والبعدي</h2><p class="note" style="font-size:16px;margin-top:6px">20 سؤالًا من كل فصول المقرر. أدّي القبلي قبل أن تبدئي التحديات، والبعدي بعد أن تنهيها، لتعرفي معلمتكِ مقدار تقدّمكِ.</p>
+ <div class="row"><a class="btn ${p?'ghost':'gold'}" href="#${c.id}-pre">${p?`✓ القبلي: ${p.s}/20`:'ابدئي الاختبار القبلي'}</a><a class="btn ${o?'ghost':''}" href="#${c.id}-post" ${p?'':'aria-disabled="true"'}>${o?`✓ البعدي: ${o.s}/20`:'الاختبار البعدي'}</a></div>${p&&o?`<p class="done" style="margin-top:10px">${o.s>p.s?`تحسّنتِ ${o.s-p.s} درجات 🎉`:o.s===p.s?'حافظتِ على مستواكِ':'راجعي الدروس وستتحسنين'}</p>`:''}</section>`}
+function startTest(c,kind){if(S.tests[c.id+'-'+kind]){toast('أدّيتِ هذا الاختبار من قبل');course(c);return}if(kind==='post'&&!S.tests[c.id+'-pre']){toast('ابدئي بالاختبار القبلي أولًا');location.hash='#'+c.id+'-pre';return}
+ needId(()=>{Q={test:kind,c,list:testList(c),i:0,right:0,ans:[],title:(kind==='pre'?'الاختبار القبلي · ':'الاختبار البعدي · ')+c.name};nav(c.id);askT()})}
+function askT(){const q=Q.list[Q.i].q,keys=['أ','ب','ج','د'];Q.order=shuffle([0,1,2,3]);
+ app.innerHTML=`<section class="card"><div class="hud"><span>${fx(Q.title)}</span><span>السؤال <b>${Q.i+1}</b> من ${Q.list.length}</span></div><div class="bar"><i style="width:${Math.round(100*Q.i/Q.list.length)}%"></i></div>
+ <p class="note" style="margin:10px 0 0">اختبار لقياس مستواكِ، تظهر النتيجة في النهاية.</p><p class="q">${fx(q[0])}</p><div class="opts">${Q.order.map((o,j)=>`<button class="opt" data-t="${o}"><span class="k">${keys[j]}</span><span>${fx(q[1][o])}</span></button>`).join('')}</div></section>`}
+function answerT(o){const it=Q.list[Q.i];Q.ans.push(o===0);if(o===0)Q.right++;sTick();if(Q.i<Q.list.length-1){Q.i++;askT()}else endT()}
+function endT(){const c=Q.c,kind=Q.test,ch={};Q.list.forEach((it,j)=>{const name=(c.topics[it.k].ch||'').split(':')[0]||'عام';ch[name]=ch[name]||[0,0];ch[name][1]++;if(Q.ans[j])ch[name][0]++});
+ S.tests[c.id+'-'+kind]={s:Q.right,d:Date.now()};save();sWin();
+ send({type:kind==='pre'?'قبلي':'بعدي',course:c.name,title:Q.title,score:Q.right,total:Q.list.length,chapters:Object.fromEntries(Object.entries(ch).map(([k,v])=>[k,v[0]+'/'+v[1]]))});
+ const p=S.tests[c.id+'-pre'];
+ app.innerHTML=`<section class="card" style="text-align:center"><h2 style="font-size:32px">${kind==='pre'?'انتهى الاختبار القبلي':'انتهى الاختبار البعدي'} ✓</h2><p style="font-size:44px;font-weight:800;margin:8px 0;color:var(--pur)">${Q.right} / ${Q.list.length}</p>
+ ${kind==='post'&&p?`<p style="font-size:20px;font-weight:800">القبلي: ${p.s}/20 ← البعدي: ${Q.right}/20 ${Q.right>p.s?'· تحسّنتِ '+(Q.right-p.s)+' درجات 🎉':''}</p>`:'<p class="note" style="font-size:16px">ابدئي الآن تحديات الدروس، ثم أدّي الاختبار البعدي في النهاية.</p>'}
+ <div style="text-align:start;max-width:520px;margin:14px auto 0">${Object.entries(ch).map(([k,v])=>`<div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0"><span>${esc(k)}</span><b>${v[0]} / ${v[1]}</b></div>`).join('')}</div>
+ <p class="note" style="margin-top:12px">${SHEET?'وصلت نتيجتكِ إلى معلمتكِ.':''}</p><div class="row" style="justify-content:center"><a class="btn gold" href="#${c.id}">العودة للمقرر</a></div></section>`}
 function survey(){return `<section class="card" style="border:2px solid #5B3FD0;background:linear-gradient(135deg,#F1ECFF,#FFFFFF)"><h2 style="font-size:28px;color:var(--pur)">شاركينا رأيك بدقيقة 💜</h2><p class="note" style="font-size:16px;margin-top:6px">رأيكِ يساعد المعلمة أ. تهاني الكريديس على تطوير المبادرة. الاستبانة قصيرة وبدون تسجيل دخول.</p><div class="row"><a class="btn" href="${SURVEY}" target="_blank" rel="noopener">افتحي الاستبانة</a></div></section>`}
 function home(){
   nav('');const s=suggestion();
@@ -832,6 +861,7 @@ function home(){
     return `<a class="card course" href="#${c.id}"><h3>${cn(c.name)}</h3><small>${c.topics.length} درسًا · ${c.topics.reduce((n,t)=>n+t.q.length,0)} سؤالًا</small><div class="bar"><i style="width:${Math.round(100*d/c.topics.length)}%"></i></div><small>أنجزتِ ${d} من ${c.topics.length}</small></a>`}).join('')+`</div>`+
   `<section class="card" style="border-top:8px solid var(--gold)"><h2 style="font-size:30px">لعبة التحدي السريع</h2><p class="note" style="font-size:16px;margin-top:6px">10 أسئلة من كل المقررات، 20 ثانية لكل سؤال، والإجابات المتتالية تضاعف النقاط.${S.game?` أفضل نتيجة لكِ: ${S.game} نقطة.`:''}</p><div class="row"><a class="btn gold" href="#game">العبي الآن</a></div></section>`+
   `<section class="card"><h2 style="font-size:30px">الكتيبات</h2><p class="note" style="font-size:16px;margin-top:6px">أسئلة كل مقرر مرتبة حسب الدروس مع مفتاح الإجابات والتفسيرات.</p><div class="row">${C.map(c=>`<a class="btn ghost" href="${c.booklet}" target="_blank" rel="noopener">كتيّب ${cn(c.name)}</a>`).join('')}</div></section>`+
+  `<section class="card" style="border:2px solid var(--gold)"><h2 style="font-size:26px">📊 قياس الأثر</h2><p class="note" style="font-size:16px;margin-top:6px">لكل مقرر اختبار قبلي قبل التحديات واختبار بعدي بعدها.</p><div class="row">${C.map(c=>`<a class="btn ghost" href="#${c.id}">${cn(c.name)}: ${S.tests[c.id+'-pre']?'✓ القبلي':'القبلي'}${S.tests[c.id+'-post']?' · ✓ البعدي':''}</a>`).join('')}</div></section>`+
   reportBox()+survey()+certBox('جميع المقررات');
 }
 const CH={};
@@ -841,13 +871,13 @@ function chapters(c){const l=chList(c);if(l.length<2)return '';const cur=curCh(c
   return `<section class="card"><h3 style="font-size:22px;margin-bottom:10px">فصول المقرر</h3><div class="row" style="margin-top:0">${l.map((ch,i)=>`<button class="btn ${ch===cur?'':'ghost'}" data-ch="${i}" data-c="${c.id}" aria-pressed="${ch===cur}">الفصل ${i+1}</button>`).join('')}</div>
   <p style="font-weight:800;font-size:20px;margin:14px 0 4px">${cur}</p><p class="note" style="font-size:16px">تحدّي الفصل: 10 أسئلة عشوائية من كل دروس هذا الفصل.</p>
   <div class="row"><button class="btn gold" data-a="chq" data-c="${c.id}">ابدئي تحدّي الفصل</button></div></section>`}
-function chapQuiz(c){const ch=curCh(c),list=[];c.topics.forEach((t,k)=>{if((t.ch||'')===ch)t.q.forEach((q,i)=>list.push({q,i,cid:c.id,k}))});
+function chapQuiz(c){if(!(S.name&&S.cls)){idForm(()=>chapQuiz(c));return}const ch=curCh(c),list=[];c.topics.forEach((t,k)=>{if((t.ch||'')===ch)t.q.forEach((q,i)=>list.push({q,i,cid:c.id,k}))});
   Q={review:true,chap:true,c,list:shuffle(list).slice(0,10),i:0,right:0,title:'تحدّي '+ch};nav(c.id);askQ()}
 function course(c){
   nav(c.id);
   app.innerHTML=`<section class="card"><h2 style="font-size:36px">${cn(c.name)}</h2><p class="note" style="font-size:16px;margin-top:4px">اختاري الفصل ثم الدرس وأجيبي عن أسئلته. بعد كل إجابة يظهر لكِ الصحيح مع الشرح.</p>
   <div class="row"><a class="btn ghost" href="${c.booklet}" target="_blank" rel="noopener">كتيّب ${cn(c.name)}</a></div></section>`+
-  settings()+
+  settings()+testBox(c)+
   chapters(c)+
   c.topics.map((t,k)=>[t,k]).filter(([t])=>(t.ch||'')===curCh(c)).map(([t,k])=>`<section class="card topic"><div><b>${fx(t.t)}</b><br><span>${t.q.length} أسئلة${S.done[c.id+'-'+k]?` · <span class="done">✓ مكتمل (${S.done[c.id+'-'+k]}/${t.q.length})</span>`:''}</span></div><button class="btn" data-go="${c.id}" data-k="${k}">${S.done[c.id+'-'+k]?'أعيدي التحدي':'ابدئي'}</button></section>`).join('')+
   (F[c.id]?`<section class="card topic" style="border:2px dashed var(--gold)"><div><b>تمرين كتابي: ${fx(F[c.id].t)}</b><br><span>${F[c.id].rows.length} خانات تكتبين إجاباتها بنفسك${S.fill[c.id]!=null?` · <span class="done">أفضل نتيجة ${S.fill[c.id]}/${F[c.id].rows.length}</span>`:''}</span></div><button class="btn gold" data-fill="${c.id}">ابدئي التمرين</button></section>`:'')+
@@ -861,7 +891,7 @@ function certBox(scope){
   <div class="row"><button class="btn" data-a="cert" data-scope="${esc(scope)}">إصدار الشهادة</button></div><div id="cout"></div></section>`;
 }
 let Q=null;
-function quiz(c,k){
+function quiz(c,k){if(!(S.name&&S.cls)){idForm(()=>quiz(c,k));return}
   const t=c.topics[k];Q={c,k,list:shuffle(t.q.map((q,i)=>({q,i,cid:c.id,k}))),i:0,right:0,title:c.name+' · '+t.t};nav(c.id);askQ();
 }
 function review(){
@@ -887,6 +917,7 @@ function answerQ(o){
 }
 function endQ(){
   const n=Q.list.length;if(!Q.review){const id=Q.c.id+'-'+Q.k;S.done[id]=Math.max(S.done[id]||0,Q.right)}touch();save();check();if(Q.right>=n-1){sWin();setTimeout(()=>say('رائعة! أداء ممتاز، أنتِ بطلة الكيمياء'),600)}else if(Q.right>=n/2)setTimeout(()=>say('أحسنتِ! واصلي التقدم'),400);else setTimeout(()=>say('بداية جيدة، راجعي أخطاءك وستتحسنين'),400);
+  send({type:Q.review?(Q.chap?'تحدي فصل':'مراجعة'):'درس',course:Q.c.name||'',title:plain(Q.title),score:Q.right,total:n});
   const st=Q.right>=n-1?3:Q.right>=n/2?2:Q.right>0?1:0;
   app.innerHTML=`<section class="card" style="text-align:center"><h2 style="font-size:34px">${st===3?'رائعة':st===2?'أحسنتِ':'بداية جيدة'}${S.name?' يا '+esc(S.name):''}!</h2>
   <div style="font-size:44px;color:var(--gold);letter-spacing:6px" aria-label="${st} من 3 نجوم">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>
@@ -963,7 +994,8 @@ function makeCert(scope){
 function route(){
   clearInterval(tick);const h=location.hash.slice(1);const c=C.find(x=>x.id===h);
   const m=h.match(/^(k\d+)-t(\d+)$/),mc=m&&C.find(x=>x.id===m[1]);
-  if(mc&&mc.topics[+m[2]])quiz(mc,+m[2]);
+  const mt=h.match(/^(k\d+)-(pre|post)$/),ct=mt&&C.find(x=>x.id===mt[1]);
+  if(ct)startTest(ct,mt[2]);else if(mc&&mc.topics[+m[2]])quiz(mc,+m[2]);
   else if(c)course(c);else if(h==='game')game();else home();
   window.scrollTo(0,0);
 }
@@ -972,6 +1004,7 @@ document.addEventListener('click',e=>{
   const chb=e.target.closest('[data-ch]');if(chb){const c=C.find(x=>x.id===chb.dataset.c);CH[c.id]=chList(c)[+chb.dataset.ch];course(c);return}
   const fl=e.target.closest('[data-fill]');if(fl){fillView(fl.dataset.fill);window.scrollTo(0,0);return}
   const go=e.target.closest('[data-go]');if(go){const c=C.find(x=>x.id===go.dataset.go);if(c){quiz(c,+go.dataset.k);window.scrollTo(0,0)}return}
+  const tb=e.target.closest('[data-t]');if(tb&&Q&&Q.test){answerT(+tb.dataset.t);return}
   const op=e.target.closest('[data-o]');if(op&&!op.disabled){answerQ(+op.dataset.o);return}
   const gp=e.target.closest('[data-g]');if(gp&&!gp.disabled){gAns(+gp.dataset.g);return}
   if(e.target.id==='nx'){if(Q.i<Q.list.length-1){Q.i++;askQ()}else endQ();return}
@@ -984,7 +1017,8 @@ document.addEventListener('click',e=>{
   if(act==='snd'||act==='tmr'||act==='voice'){S[act]=!S[act];save();a.setAttribute('aria-pressed',S[act]);a.textContent=act==='snd'?(S.snd?'الأصوات: تعمل':'الأصوات: مطفأة'):act==='voice'?(S.voice?'صوت التشجيع: يعمل':'صوت التشجيع: مطفأ'):(S.tmr?'مؤقت 30 ثانية: يعمل':'مؤقت 30 ثانية: مطفأ');if(act==='snd'&&S.snd)sOk();if(act==='voice'&&S.voice)say('أهلًا! سأشجعكِ مع كل إجابة')}
   if(act==='cert')makeCert(a.dataset.scope);
   if(act==='ach'){const b=document.getElementById('achbox');b.innerHTML=b.innerHTML?'':`<div class="ach">${ACH.map(x=>`<div class="${x[1]()?'on':''}">${x[1]()?'★':'🔒'} ${x[0]}</div>`).join('')}</div>`}
-  if(act==='name'){const b=document.getElementById('namebox');b.innerHTML=`<div class="row"><label for="nmi" class="note" style="width:100%">اسمك كما تريدينه على الشهادة</label><input class="in" id="nmi" maxlength="40" value="${esc(S.name)}" style="flex:1 1 220px"><button class="btn" data-a="savename">حفظ</button></div>`;document.getElementById('nmi').focus()}
+  if(act==='name'){idForm(()=>home(),'عدّلي اسمكِ وصفّكِ وشعبتكِ.');return}
+  if(act==='name_old'){const b=document.getElementById('namebox');b.innerHTML=`<div class="row"><label for="nmi" class="note" style="width:100%">اسمك كما تريدينه على الشهادة</label><input class="in" id="nmi" maxlength="40" value="${esc(S.name)}" style="flex:1 1 220px"><button class="btn" data-a="savename">حفظ</button></div>`;document.getElementById('nmi').focus()}
   if(act==='savename'){S.name=document.getElementById('nmi').value.trim().slice(0,40);save();check();home()}
 });
 window.addEventListener('hashchange',route);

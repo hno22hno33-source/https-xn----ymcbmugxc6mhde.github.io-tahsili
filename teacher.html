@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>لوحة المعلمة – تحدّي التحصيلي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F0FC;--card:#fff;--ink:#2B2540;--mute:#5D5673;--line:#E2DCF5;--pur:#5B3FD0;--gold:#E2B24A;--ok:#1D7A4C;--okbg:#E7F7EE;--no:#A12C2C;--nobg:#FDECEC;--mid:#8A5A00;--midbg:#FFF4E0}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Tajawal,system-ui,sans-serif}
+h1,h2,h3{margin:0;line-height:1.3}
+.top{background:#2A1C6B;color:#fff;padding:22px max(4vw,14px);border-bottom:8px solid var(--gold);text-align:center}
+.top h1{font-size:clamp(30px,6vw,46px)}.top p{margin:2px 0 0;color:#F3D58C;font-weight:800}
+main{max-width:1100px;margin:0 auto;padding:20px max(3vw,12px) 50px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px}
+.btn{border:0;border-radius:14px;padding:10px 18px;font:800 16px Tajawal;color:#fff;background:var(--pur);cursor:pointer;min-height:46px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}.btn.gold{background:var(--gold);color:#3A2A05}
+.in,select{font:16px Tajawal;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);min-height:46px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.row label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px;color:var(--mute)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{border:2px solid var(--line);background:#fff;border-radius:99px;padding:8px 18px;font:800 16px Tajawal;cursor:pointer;color:var(--ink)}
+.tabs button.on{background:var(--pur);border-color:var(--pur);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:#F7F5FC;border-radius:16px;padding:12px 14px}.kpi b{display:block;font-size:30px;color:var(--pur);line-height:1.2}.kpi span{color:var(--mute);font-size:14px;font-weight:700}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.charts .card h3{font-size:18px;margin-bottom:8px}
+svg{display:block;width:100%;height:auto}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:15px}
+th{background:#5B3FD0;color:#fff;padding:8px;font-weight:700;white-space:nowrap}td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:center}
+td.nm{text-align:start;font-weight:700}
+.tag{display:inline-block;border-radius:99px;padding:2px 10px;font-weight:800;font-size:13px}
+.up{background:var(--okbg);color:var(--ok)}.eq{background:var(--midbg);color:var(--mid)}.dn{background:var(--nobg);color:var(--no)}
+.note{color:var(--mute);font-size:14px;margin:0}
+.ins{background:#EFEAFF;border-radius:16px;padding:12px 16px;line-height:1.9}
+.err{color:var(--no);font-weight:700}
+.rep-head{display:none}
+.sig{display:none}
+@media print{@page{size:A4;margin:12mm}body{background:#fff;font-size:12px}.top,.noprint{display:none!important}main{padding:0;max-width:none;gap:10px}.card{border:1px solid #ccc;break-inside:avoid;padding:10px}
+ .rep-head{display:block;background:#2A1C6B!important;color:#fff;padding:14px;border-radius:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sig{display:flex;justify-content:space-around;margin-top:30px;font-weight:800}
+ th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.kpi,.tag,.ins{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header class="top"><p style="color:#D9D1FA;font-weight:700">مبادرة «تحدّي التحصيلي» في الكيمياء</p><h1>لوحة المعلمة</h1><p id="hello">أهلًا أ. تهاني الكريديس</p></header>
+<main id="app"></main>
+<script>
+const SHEET="https://script.google.com/macros/s/AKfycbzV0-WnN5Xsh8B6cs1esH37IKfFL7yUn5omYzBfWhgODqfDhTUVQ5mNUnKBnQNsFWe6EQ/exec";/* رابط Google Apps Script نفسه في index.html */
+const TEACHER="أ. تهاني الكريديس";
+const COURSES=['كيمياء 1','كيمياء 2-1','كيمياء 2-2','كيمياء 3'];
+const app=document.getElementById('app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bd=s=>String(s).replace(/(\d+-\d+)/g,'<bdi dir="ltr">$1</bdi>');
+let ROWS=[],TAB='impact',FC=COURSES[0],FK='',FQ='';
+function login(msg){app.innerHTML=`<section class="card" style="max-width:460px;margin:30px auto;text-align:center"><div style="font-size:54px">🔒</div><h2 style="font-size:26px">أهلًا ${TEACHER}</h2><p class="note" style="font-size:16px;margin:6px 0 14px">اكتبي الرقم السري للدخول إلى لوحة المتابعة</p>
+ <input class="in" id="pw" type="password" inputmode="numeric" style="width:100%;text-align:center;font-size:22px" autocomplete="current-password"><div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="go" style="width:100%;justify-content:center">دخول</button></div><p class="err" id="er">${msg||''}</p>
+ ${SHEET?'':'<p class="err">لم يُضف رابط Google Sheets بعد.</p>'}</section>`;
+ const go=()=>load(document.getElementById('pw').value.trim());document.getElementById('go').onclick=go;document.getElementById('pw').onkeydown=e=>{if(e.key==='Enter')go()};document.getElementById('pw').focus()}
+async function load(pw){const b=document.getElementById('go');if(b){b.textContent='جارٍ التحقق…';b.disabled=true}
+ try{const r=await fetch(SHEET+'?pw='+encodeURIComponent(pw)+'&t='+Date.now());const j=await r.json();if(!j.ok){login('الرقم السري غير صحيح');return}
+  sessionStorage.setItem('tpw',pw);ROWS=j.rows.map(r=>({t:new Date(r[0]),sid:String(r[1]||r[2]),name:String(r[2]),cls:String(r[3]),course:String(r[4]),type:String(r[5]),title:String(r[6]),score:+r[7],total:+r[8],pct:+r[9],ch:(()=>{try{return JSON.parse(r[10]||'{}')}catch(e){return {}}})()}));render()}
+ catch(e){login('تعذّر الاتصال. تأكدي من الإنترنت ثم حاولي مرة أخرى.')}}
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const lvl=p=>p>=90?0:p>=80?1:p>=70?2:p>=60?3:4;const LV=['ممتاز','جيد جدًا','جيد','مقبول','يحتاج دعمًا'];
+function filt(){return ROWS.filter(r=>(!FK||r.cls===FK)&&(!FQ||r.name.includes(FQ)))}
+function impactData(){const R=filt().filter(r=>r.course===FC),by={};
+ R.forEach(r=>{const s=by[r.sid]=by[r.sid]||{name:r.name,cls:r.cls};if(r.type==='قبلي'&&!s.pre)s.pre=r;if(r.type==='بعدي')s.post=r});
+ return Object.values(by).filter(s=>s.pre).sort((a,b)=>a.name.localeCompare(b.name,'ar'))}
+function bars(groups,names,colors,max){const W=420,H=230,pad=34,gw=(W-pad*2)/groups.length,bw=Math.min(46,gw/(names.length+1));
+ let s=`<svg viewBox="0 0 ${W} ${H+40}" role="img" style="direction:ltr">`;for(let y=0;y<=4;y++){const yy=H-y*(H-20)/4;s+=`<line x1="${pad}" x2="${W-6}" y1="${yy}" y2="${yy}" stroke="#eee"/><text x="${pad-6}" y="${yy+4}" font-size="11" text-anchor="end" fill="#888" direction="ltr">${Math.round(max*y/4)}</text>`}
+ groups.forEach((g,i)=>{g[1].forEach((v,j)=>{const h=(H-20)*v/max,x=pad+i*gw+(gw-bw*names.length)/2+j*bw;s+=`<rect x="${x}" y="${H-h}" width="${bw-4}" height="${h}" rx="4" fill="${colors[j]}"/><text x="${x+bw/2-2}" y="${H-h-5}" font-size="11" text-anchor="middle" font-weight="700" fill="#2B2540" direction="ltr">${Math.round(v)}</text>`});
+  s+=`<text x="${pad+i*gw+gw/2}" y="${H+18}" font-size="12" text-anchor="middle" font-family="Tajawal" font-weight="700" fill="#2B2540">${esc(g[0])}</text>`});
+ s+=`<g font-family="Tajawal" font-size="13" font-weight="700">${names.map((n,j)=>`<rect x="${pad+j*100}" y="${H+26}" width="14" height="14" rx="3" fill="${colors[j]}"/><text x="${pad+j*100+20}" y="${H+38}" text-anchor="start" fill="#2B2540">${n}</text>`).join('')}</g></svg>`;return s}
+function donut(parts){const tot=parts.reduce((a,p)=>a+p[1],0)||1;let a0=-Math.PI/2,s='<svg viewBox="0 0 420 300" role="img" style="direction:ltr">',cx=210,cy=110,R=82;
+ parts.forEach(p=>{const a1=a0+p[1]/tot*Math.PI*2;if(p[1]>0){if(p[1]===tot)s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${p[2]}" stroke-width="34"/>`;else{const L=a1-a0>Math.PI?1:0,x0=cx+R*Math.cos(a0),y0=cy+R*Math.sin(a0),x1=cx+R*Math.cos(a1),y1=cy+R*Math.sin(a1);s+=`<path d="M${x0} ${y0} A${R} ${R} 0 ${L} 1 ${x1} ${y1}" fill="none" stroke="${p[2]}" stroke-width="34"/>`}}a0=a1});
+ s+=`<text x="${cx}" y="${cy+10}" text-anchor="middle" font-size="30" font-weight="800" fill="#2B2540" direction="ltr">${tot}</text>`+parts.map((p,i)=>`<rect x="${20+i*135}" y="232" width="16" height="16" rx="3" fill="${p[2]}"/><text x="${42+i*135}" y="245" text-anchor="start" font-family="Tajawal" font-size="15" font-weight="700" fill="#2B2540">${p[0]}: ${p[1]} (${Math.round(p[1]/tot*100)}%)</text>`).join('')+'</svg>';return s}
+function impact(){const D=impactData(),both=D.filter(s=>s.post);
+ if(!D.length)return `<section class="card"><p style="font-size:18px">لا توجد اختبارات قبلية في «${bd(FC)}» بعد${FK?' لهذه الشعبة':''}.</p></section>`;
+ const pre=avg(D.map(s=>s.pre.pct)),preB=avg(both.map(s=>s.pre.pct)),post=avg(both.map(s=>s.post.pct)),up=both.filter(s=>s.post.pct>s.pre.pct).length,eq=both.filter(s=>s.post.pct===s.pre.pct).length,dn=both.length-up-eq;
+ const lv=[0,1,2,3,4].map(i=>[LV[i],[D.filter(s=>lvl(s.pre.pct)===i).length,both.filter(s=>lvl(s.post.pct)===i).length]]);
+ const chs={};both.forEach(s=>{[['pre',s.pre.ch],['post',s.post.ch]].forEach(([k,o])=>Object.entries(o||{}).forEach(([c,v])=>{const [a,b]=String(v).split('/').map(Number);if(!b)return;chs[c]=chs[c]||{pre:[],post:[]};chs[c][k].push(a/b*100)}))});
+ const need=both.filter(s=>s.post.pct<60||s.post.pct<s.pre.pct);
+ return `<div class="rep-head"><div style="font-size:13px;color:#D9D1FA">مبادرة «تحدّي التحصيلي» في الكيمياء</div><div style="font-size:24px;font-weight:800">تقرير قياس الأثر · ${bd(FC)}${FK?' · '+esc(FK):''}</div><div style="font-size:13px">إعداد المعلمة: ${TEACHER} · التاريخ: ${new Date().toLocaleDateString('ar-SA')}</div></div>
+ <section class="card"><div class="kpis"><div class="kpi"><b>${D.length}</b><span>أدّين القبلي</span></div><div class="kpi"><b>${both.length}</b><span>أدّين القبلي والبعدي</span></div><div class="kpi"><b>${Math.round(both.length?preB:pre)}%</b><span>متوسط القبلي</span></div><div class="kpi"><b>${both.length?Math.round(post)+'%':'—'}</b><span>متوسط البعدي</span></div><div class="kpi"><b>${both.length?(post-preB>=0?'+':'')+Math.round(post-preB):'—'}</b><span>التحسن (نقطة مئوية)</span></div><div class="kpi"><b>${both.length?Math.round(up/both.length*100)+'%':'—'}</b><span>نسبة المتحسنات</span></div></div></section>
+ ${both.length?`<section class="card ins"><b>القراءة التحليلية:</b> ارتفع متوسط درجات الطالبات في «${bd(FC)}» من <b>${Math.round(preB)}%</b> في الاختبار القبلي إلى <b>${Math.round(post)}%</b> في الاختبار البعدي، بتحسّن قدره <b>${Math.round(post-preB)}</b> نقطة مئوية. تحسّن مستوى <b>${up}</b> من <b>${both.length}</b> طالبة (${Math.round(up/both.length*100)}%)${eq?`، وحافظت ${eq} على مستواها`:''}${dn?`، وتراجعت ${dn}`:''}. ${need.length?`تحتاج <b>${need.length}</b> طالبة إلى خطة علاجية: ${need.map(s=>esc(s.name)).join('، ')}.`:'لا توجد طالبات بحاجة إلى خطة علاجية.'}</section>`:'<section class="card ins">لم تؤدِّ الطالبات الاختبار البعدي بعد. ستظهر المقارنة والتحسن بعد أدائه.</section>'}
+ <div class="charts"><section class="card"><h3>متوسط القبلي والبعدي (%)</h3>${bars([['المتوسط',[both.length?preB:pre,post]]],['القبلي','البعدي'],['#B9AEF0','#5B3FD0'],100)}</section>
+ <section class="card"><h3>حالة الطالبات بعد المبادرة</h3>${donut([['تحسّنت',up,'#2EAD6B'],['ثبتت',eq,'#E2B24A'],['تراجعت',dn,'#E0457B']])}</section>
+ <section class="card"><h3>توزيع المستويات (عدد الطالبات)</h3>${bars(lv,['القبلي','البعدي'],['#B9AEF0','#5B3FD0'],Math.max(1,...lv.flatMap(x=>x[1])))}</section>
+ ${Object.keys(chs).length?`<section class="card"><h3>متوسط كل فصل (%)</h3>${bars(Object.entries(chs).map(([c,v])=>[c.replace('الفصل','ف'),[avg(v.pre),avg(v.post)]]),['القبلي','البعدي'],['#B9AEF0','#5B3FD0'],100)}</section>`:''}</div>
+ <section class="card"><h3 style="font-size:20px;margin-bottom:8px">نتائج الطالبات</h3><div class="tw"><table><thead><tr><th>#</th><th>اسم الطالبة</th><th>الصف والشعبة</th><th>القبلي</th><th>البعدي</th><th>التغيّر</th><th>المستوى</th><th>الحالة</th></tr></thead><tbody>
+ ${D.map((s,i)=>{const d=s.post?s.post.pct-s.pre.pct:null;return `<tr><td>${i+1}</td><td class="nm">${esc(s.name)}</td><td>${bd(esc(s.cls))}</td><td>${s.pre.score}/${s.pre.total}</td><td>${s.post?s.post.score+'/'+s.post.total:'—'}</td><td dir="ltr">${d==null?'—':(d>0?'+':'')+d+'%'}</td><td>${LV[lvl((s.post||s.pre).pct)]}</td><td>${d==null?'<span class="tag eq">لم تؤدِّ البعدي</span>':d>0?'<span class="tag up">تحسّنت</span>':d===0?'<span class="tag eq">ثبتت</span>':'<span class="tag dn">تراجعت</span>'}</td></tr>`}).join('')}
+ </tbody></table></div></section><div class="sig"><span>المعلمة: ${TEACHER}</span><span>مديرة المدرسة: ....................</span></div>`}
+function challenges(){const R=filt().filter(r=>!['قبلي','بعدي'].includes(r.type)&&(!FC||r.course===FC||r.course==='بنك أخطائي')),by={},les={};
+ R.forEach(r=>{const s=by[r.sid]=by[r.sid]||{name:r.name,cls:r.cls,n:0,pcts:[],last:r.t,titles:new Set()};s.n++;s.pcts.push(r.pct);s.titles.add(r.title);if(r.t>s.last)s.last=r.t;if(r.type==='درس'){const l=les[r.title]=les[r.title]||[];l.push(r.pct)}});
+ const S=Object.values(by).sort((a,b)=>b.n-a.n);
+ if(!S.length)return `<section class="card"><p style="font-size:18px">لا توجد نتائج تحديات في «${bd(FC)}» بعد.</p></section>`;
+ const L=Object.entries(les).sort((a,b)=>avg(a[1])-avg(b[1]));
+ return `<section class="card"><div class="kpis"><div class="kpi"><b>${S.length}</b><span>طالبة نشطة</span></div><div class="kpi"><b>${R.length}</b><span>تحدٍّ محلول</span></div><div class="kpi"><b>${Math.round(avg(R.map(r=>r.pct)))}%</b><span>متوسط الدرجات</span></div><div class="kpi"><b>${Object.keys(les).length}</b><span>درسًا مختلفًا</span></div></div></section>
+ <section class="card"><h3 style="font-size:20px;margin-bottom:8px">نشاط الطالبات</h3><div class="tw"><table><thead><tr><th>#</th><th>اسم الطالبة</th><th>الصف والشعبة</th><th>عدد المحاولات</th><th>دروس مختلفة</th><th>متوسط الدرجة</th><th>آخر نشاط</th></tr></thead><tbody>
+ ${S.map((s,i)=>`<tr><td>${i+1}</td><td class="nm">${esc(s.name)}</td><td>${bd(esc(s.cls))}</td><td>${s.n}</td><td>${s.titles.size}</td><td><span class="tag ${avg(s.pcts)>=80?'up':avg(s.pcts)>=60?'eq':'dn'}">${Math.round(avg(s.pcts))}%</span></td><td>${s.last.toLocaleDateString('ar-SA')}</td></tr>`).join('')}</tbody></table></div></section>
+ <section class="card"><h3 style="font-size:20px;margin-bottom:8px">الدروس الأصعب على الطالبات</h3><div class="tw"><table><thead><tr><th>الدرس</th><th>عدد المحاولات</th><th>متوسط الدرجة</th></tr></thead><tbody>${L.slice(0,12).map(([t,v])=>`<tr><td class="nm">${bd(esc(t))}</td><td>${v.length}</td><td><span class="tag ${avg(v)>=80?'up':avg(v)>=60?'eq':'dn'}">${Math.round(avg(v))}%</span></td></tr>`).join('')}</tbody></table></div></section>`}
+function csv(){const H=['الوقت','الاسم','الصف والشعبة','المقرر','النوع','العنوان','الدرجة','من','النسبة'];const L=[H].concat(filt().map(r=>[r.t.toLocaleString('ar-SA'),r.name,r.cls,r.course,r.type,r.title,r.score,r.total,r.pct]));
+ const b=new Blob(['﻿'+L.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='نتائج تحدي التحصيلي.csv';a.click()}
+function render(){const classes=[...new Set(ROWS.map(r=>r.cls))].sort();
+ app.innerHTML=`<section class="card noprint"><div class="row" style="justify-content:space-between"><div class="tabs"><button class="${TAB==='impact'?'on':''}" data-tab="impact">📊 قياس الأثر</button><button class="${TAB==='ch'?'on':''}" data-tab="ch">🧪 نتائج التحديات</button></div>
+ <div class="row"><button class="btn ghost" data-a="ref">↻ تحديث</button><button class="btn ghost" data-a="csv">⬇️ Excel</button>${TAB==='impact'?'<button class="btn gold" data-a="print">🖨️ تقرير PDF</button>':''}</div></div>
+ <div class="row" style="margin-top:12px"><label>المقرر<select id="fc">${COURSES.map(c=>`<option ${c===FC?'selected':''}>${c}</option>`).join('')}</select></label><label>الصف والشعبة<select id="fk"><option value="">الكل</option>${classes.map(c=>`<option ${c===FK?'selected':''}>${esc(c)}</option>`).join('')}</select></label><label style="flex:1 1 200px">بحث بالاسم<input class="in" id="fq" value="${esc(FQ)}" placeholder="اكتبي جزءًا من الاسم"></label></div>
+ <p class="note" style="margin-top:8px">إجمالي السجلات: ${ROWS.length} · آخر تحديث: ${new Date().toLocaleTimeString('ar-SA')}</p></section>`+(TAB==='impact'?impact():challenges());
+ document.getElementById('fc').onchange=e=>{FC=e.target.value;render()};document.getElementById('fk').onchange=e=>{FK=e.target.value;render()};
+ const q=document.getElementById('fq');q.oninput=()=>{clearTimeout(q._t);q._t=setTimeout(()=>{FQ=q.value.trim();render();const n=document.getElementById('fq');n.focus();n.setSelectionRange(n.value.length,n.value.length)},400)}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){TAB=t.dataset.tab;render();return}const a=e.target.closest('[data-a]');if(!a)return;
+ if(a.dataset.a==='print')window.print();if(a.dataset.a==='csv')csv();if(a.dataset.a==='ref')load(sessionStorage.getItem('tpw')||'')});
+const saved=sessionStorage.getItem('tpw');if(saved&&SHEET)load(saved);else login();
+</script>
+</body>
+</html>
